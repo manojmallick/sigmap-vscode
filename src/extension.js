@@ -69,6 +69,31 @@ function activeRoot() {
   return workspaceRoot();
 }
 
+/** All workspace folders, retained as explicit roots by the v5 workbench. */
+function workspaceRoots() {
+  const folders = vscode.workspace.workspaceFolders || [];
+  return folders.map(folder => ({ path: folder.uri.fsPath, name: folder.name || path.basename(folder.uri.fsPath) }));
+}
+
+function rootForUri(uri) {
+  if (!uri || typeof vscode.workspace.getWorkspaceFolder !== 'function') return null;
+  const folder = vscode.workspace.getWorkspaceFolder(uri);
+  return folder ? folder.uri.fsPath : null;
+}
+
+function generatedContextFile(root) {
+  if (!root) return null;
+  const candidates = [
+    CONTEXT_FILE,
+    'CLAUDE.md',
+    'AGENTS.md',
+    '.cursorrules',
+    '.windsurfrules',
+    '.github/gemini-context.md',
+  ];
+  return candidates.map(relative => path.join(root, relative)).find(file => fs.existsSync(file)) || null;
+}
+
 /**
  * Resolve the path to gen-context.js (local script).
  * Uses sigmap.scriptPath setting if set; otherwise looks in workspace root
@@ -593,7 +618,7 @@ async function checkStaleContext(context, root, runner) {
 async function runRegenerate(root, runner) {
   if (!root) {
     vscode.window.showWarningMessage('SigMap: no workspace folder open.');
-    return;
+    return false;
   }
   if (!runner) {
     const choice = await vscode.window.showWarningMessage(
@@ -607,7 +632,7 @@ async function runRegenerate(root, runner) {
     } else if (choice === 'Open settings') {
       await vscode.commands.executeCommand('workbench.action.openSettings', 'sigmap.scriptPath');
     }
-    return;
+    return false;
   }
 
   const [cmd, args] = runner.type === 'script'
@@ -627,7 +652,7 @@ async function runRegenerate(root, runner) {
         child = execFile(cmd, args, { cwd: root, timeout: REGEN_TIMEOUT_MS }, (err, stdout, stderr) => {
           if (stdout) log(String(stdout).trim());
           if (stderr) log(String(stderr).trim());
-          if (token.isCancellationRequested) return resolve(undefined);
+          if (token.isCancellationRequested) return resolve(false);
           if (err) {
             log(`Regenerate failed: ${err.message}`);
             Promise.resolve(vscode.window.showErrorMessage(
@@ -639,15 +664,16 @@ async function runRegenerate(root, runner) {
           } else {
             vscode.window.showInformationMessage('SigMap: context regenerated.');
           }
-          resolve(undefined);
+          resolve(!err);
         });
       } catch (spawnErr) {
         log(`Regenerate spawn error: ${spawnErr.message}`);
         vscode.window.showErrorMessage(`SigMap: failed to run gen-context: ${spawnErr.message}`);
-        return resolve(undefined);
+        return resolve(false);
       }
       token.onCancellationRequested(() => {
         try { if (child) child.kill(); } catch (_) {}
+        resolve(false);
       });
     })
   );
@@ -720,9 +746,9 @@ async function activate(context) {
         vscode.window.showWarningMessage('SigMap: no workspace folder open.');
         return;
       }
-      const ctxPath = path.join(root, CONTEXT_FILE);
-      if (!fs.existsSync(ctxPath)) {
-        vscode.window.showWarningMessage('SigMap: no context file found. Run: node gen-context.js');
+      const ctxPath = generatedContextFile(root);
+      if (!ctxPath) {
+        vscode.window.showWarningMessage('SigMap: no generated context file found. Run SigMap: Regenerate Context to create one.');
         return;
       }
       const uri = vscode.Uri.file(ctxPath);
@@ -739,6 +765,22 @@ async function activate(context) {
       await runQuery(root, runner);
     })
   );
+
+  // v5 workbench: Ask, Changes, Explore, Health, and verification surfaces.
+  try {
+    const workbench = require('./workbench');
+    workbench.createWorkbench(context, {
+      activeRoot,
+      workspaceRoots,
+      rootForUri,
+      findContextFile: generatedContextFile,
+      regenerateWorkspace: runRegenerate,
+      ensureRunner,
+      reviewBaseRef: () => vscode.workspace.getConfiguration('sigmap').get('reviewBaseRef', ''),
+    });
+  } catch (e) {
+    log('Workbench registration failed: ' + e.message);
+  }
 
   // AI-native integrations: sigmap_query LM tool + MCP server definition
   // provider (feature-detected — no-ops on hosts without vscode.lm).
@@ -769,7 +811,7 @@ function _resetInternalState() {
 
 module.exports = { activate, deactivate,
   // exported for testing:
-  workspaceRoot, activeRoot,
+  workspaceRoot, activeRoot, workspaceRoots, rootForUri,
   executableCandidates, firstExecutable, resolveGlobalCommand,
   resolveScript, resolveRunner, ensureRunner, probeShellOnce, formatAge,
   gradeFromAge, buildQueryArgs, parseQueryResults, runQueryJson,

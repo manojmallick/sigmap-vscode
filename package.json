@@ -1,8 +1,8 @@
 {
   "name": "sigmap",
   "displayName": "SigMap — AI Context Engine",
-  "description": "96.8% token reduction for Copilot, Claude & Cursor. Extracts code signatures from 33 languages into copilot-instructions.md automatically.",
-  "version": "4.4.0",
+  "description": "95.3% average token reduction for Copilot, Claude & Cursor. Extracts code signatures from 38 languages into copilot-instructions.md automatically.",
+  "version": "5.0.0",
   "publisher": "manojmallick",
   "engines": {
     "vscode": "^1.101.0"
@@ -90,8 +90,92 @@
       {
         "command": "sigmap.queryContext",
         "title": "SigMap: Query Context"
+      },
+      {
+        "command": "sigmap.openWorkbench",
+        "title": "SigMap: Open Workbench"
+      },
+      {
+        "command": "sigmap.askAboutSelection",
+        "title": "SigMap: Ask About Selection"
+      },
+      {
+        "command": "sigmap.explainFile",
+        "title": "SigMap: Explain Current File"
+      },
+      {
+        "command": "sigmap.showImpact",
+        "title": "SigMap: Show File Impact"
+      },
+      {
+        "command": "sigmap.verifyPlan",
+        "title": "SigMap: Verify Plan"
+      },
+      {
+        "command": "sigmap.verifyAnswer",
+        "title": "SigMap: Verify AI Answer"
       }
     ],
+    "menus": {
+      "editor/title/context": [
+        {
+          "command": "sigmap.openWorkbench",
+          "group": "navigation"
+        },
+        {
+          "command": "sigmap.explainFile",
+          "group": "sigmap@1",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "sigmap.askAboutSelection",
+          "group": "sigmap@1",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "sigmap.showImpact",
+          "group": "sigmap@2",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "sigmap.verifyPlan",
+          "group": "sigmap@3",
+          "when": "resourceExtname == .md"
+        },
+        {
+          "command": "sigmap.verifyAnswer",
+          "group": "sigmap@4",
+          "when": "resourceExtname == .md"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "sigmap.askAboutSelection",
+          "group": "sigmap@0",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "sigmap.explainFile",
+          "group": "sigmap@1",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "sigmap.showImpact",
+          "group": "sigmap@2",
+          "when": "resourceScheme == file"
+        },
+        {
+          "command": "sigmap.verifyPlan",
+          "group": "sigmap@3",
+          "when": "resourceExtname == .md"
+        },
+        {
+          "command": "sigmap.verifyAnswer",
+          "group": "sigmap@4",
+          "when": "resourceExtname == .md"
+        }
+      ]
+    },
     "configuration": {
       "title": "SigMap",
       "properties": {
@@ -99,6 +183,11 @@
           "type": "string",
           "default": "",
           "description": "Absolute path to gen-context.js. Leave empty to auto-detect from workspace root."
+        },
+        "sigmap.reviewBaseRef": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Git base ref for SigMap change reviews. Leave empty to use the CLI default."
         }
       }
     }

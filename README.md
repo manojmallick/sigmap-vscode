@@ -12,7 +12,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Node ≥18](https://img.shields.io/badge/node-%E2%89%A518-brightgreen?logo=node.js)](https://nodejs.org)
 
-**85.6% retrieval hit@5 · 96.8% token reduction · 33 languages · Zero npm deps**
+**80.4% retrieval hit@5 · 95.3% average token reduction · 38 languages · Zero npm deps**
 
 </div>
 
@@ -29,22 +29,31 @@ Before SigMap: "I don't know your codebase — can you share some files?"
 After SigMap:  "I can see your AuthService, UserRepository, 47 API routes…"
 ```
 
-**A 50,000-line TypeScript monorepo → ~3,800 tokens of pure signatures — a 96.8% average reduction across 18 real repos.**
+**The 21-repository benchmark averages 95.3% fewer tokens while keeping compact, queryable code signatures across 38 languages.**
 
 ---
 
-## What's new in v4.2–v4.4
+## What's new in v5.0
 
-- **`sigmap_query` language model tool** (v4.3) — Copilot agent mode calls SigMap's ranked retrieval automatically; reference it in chat as `#sigmap`
-- **One-click MCP registration** (v4.3) — the SigMap MCP server registers via VS Code's MCP provider API, no `mcp.json` editing
-- **Multi-root workspaces** (v4.4) — the active editor's folder drives the status bar, commands, and decorations
-- **In-editor query** (v4.2) — `SigMap: Query Context` shows ranked files in a QuickPick
-- **Hardened core loop** (v4.2.1) — cached command resolution, throttled health probes, honest fallback grades, regenerate failure feedback
-- Compatible with SigMap CLI v8.x: 33 languages, 20 MCP tools
+- **SigMap Workbench** — Ask, Changes, Explore, Health, and Verify sections in one panel
+- **Diff review** — review the working tree (staged, unstaged, and untracked files), staged files only, or a branch against a chosen base
+- **Architecture explorer** — browse module summaries and key files from the SigMap architecture map
+- **Workspace health** — review doctor checks, health score, and CLI version; regenerate or open context and copy the MCP command
+- **Editor actions** — ask about a selection, explain a file, inspect impact, and verify Markdown plans or answers
+- **Multi-root workspaces** — select the project root used by each Workbench operation
+- Requires SigMap CLI v8.90.0 or later for the complete Workbench
 
 ---
 
 ## Features
+
+### SigMap Workbench
+
+Open **SigMap: Open Workbench** to query code, review changes, browse the architecture map, inspect workspace health, and verify a plan or AI answer. Choose the active project root in multi-root workspaces. Verification findings appear in the Workbench and the VS Code Problems panel, with diagnostics placed on the cited line in the plan or answer.
+
+Ask ranks indexed signatures and paths; include a code symbol or file name to surface the matching signature preview.
+
+The editor context menu also includes **Ask About Selection**, **Explain Current File**, **Show File Impact**, **Verify Plan**, and **Verify AI Answer**.
 
 ### Live health grade in the status bar
 
@@ -62,7 +71,7 @@ Click the status bar item for **instant regeneration**.
 - **Auto-regeneration** — checks on startup and every 60 seconds
 - **Stale notifications** — pop-up with one-click Regenerate after 24 h
 - **Secret scanning** — AWS keys, tokens, DB strings auto-redacted before writing
-- **MCP server** — 20 tools exposed over stdio JSON-RPC for Claude / Cursor / Copilot
+- **MCP server** — SigMap MCP tools exposed over stdio JSON-RPC for Claude / Cursor / Copilot
 - **One-command context** — `SigMap: Regenerate Context` from the Command Palette
 
 ---
@@ -123,7 +132,7 @@ sigmap --watch                         # auto-regenerate on save
 
 ---
 
-## 29 Language support
+## Language support
 
 TypeScript · JavaScript · Python · Go · Rust · Java · C# · C/C++ · Ruby · PHP · Swift · Dart · Kotlin · Scala · Vue · Svelte · CSS/SCSS · GraphQL · SQL · Terraform · Protobuf · Markdown · TOML · XML · Properties · Dockerfile · and more.
 
@@ -133,10 +142,17 @@ TypeScript · JavaScript · Python · Go · Rust · Java · C# · C/C++ · Ruby 
 
 | Command | Description |
 |---|---|
-| `SigMap: Regenerate Context` | Run `sigmap` in your workspace root |
-| `SigMap: Open Context File` | Open `.github/copilot-instructions.md` |
+| SigMap: Regenerate Context | Run SigMap in the workspace |
+| SigMap: Open Context File | Open the generated context file |
+| SigMap: Open Workbench | Open Ask, Changes, Explore, Health, and Verify |
+| SigMap: Ask About Selection | Rank files related to selected code |
+| SigMap: Explain Current File | Explain the active file using the index |
+| SigMap: Show File Impact | Show files affected by changing the active file |
+| SigMap: Verify Plan / Verify AI Answer | Check a Markdown file against the indexed project |
 
 ### CLI reference
+
+The Workbench uses the machine-readable doctor, health, query, review-pr, wiki, verify-plan, and verify commands from SigMap CLI v8.90.0 or later. In **Changes**, choose **Working tree** to include staged, unstaged, and non-ignored untracked files; **Staged only** reviews the index; **Branch vs base** reviews committed changes against the selected ref.
 
 ```bash
 sigmap                    # generate once
@@ -145,15 +161,15 @@ sigmap validate           # check coverage health
 sigmap judge              # groundedness score for an AI answer
 sigmap --watch            # auto-regenerate on file changes
 sigmap --health           # 0–100 health score
-sigmap --mcp              # start MCP server (20 tools)
+sigmap --mcp              # start MCP server (22 tools by default)
 sigmap --diff             # context for changed files only
 ```
 
 ---
 
-## MCP server (20 tools)
+## MCP server
 
-Works with Claude Code, Cursor, and Copilot agent mode via `sigmap --mcp` (registered with one click by this extension). Key tools:
+Works with Claude Code, Cursor, and Copilot agent mode via the SigMap MCP server (registered with one click by this extension). The core exposes 22 tools by default; the exact set follows the installed CLI profile. Key tools:
 
 | Tool | Description |
 |---|---|
@@ -182,14 +198,14 @@ npm run test:watch   # re-run on change
 
 | Metric | Value |
 |---|---:|
-| Retrieval hit@5 | **85.6%** vs 13.6% random baseline (6.3×) |
-| Honest grep-agent baseline | 42.7% → **85.6%** (2.0× lift) |
-| Overall token reduction | **96.8%** (avg across 18 real repos) |
-| Prompt reduction | **48%** (2.84 → 1.48 prompts/task) |
-| Task success proxy | **66.7%** |
-| Languages | **33** |
+| Retrieval hit@5 | **80.4%** (105 tasks / 18 repos) |
+| Honest grep-agent baseline | 45.6% → **92.8%** (2.04× lift) |
+| Overall token reduction | **95.3%** (average across 21 repos) |
+| Prompt reduction | **44.4%** (2.84 → 1.58 prompts/task) |
+| Task success proxy | **61.9%** |
+| Languages | **38** |
 
-Benchmark ID: `sigmap-v8.21-main` · Date: 2026-07-19
+Benchmark ID: `sigmap-v8.90-main` · Date: 2026-12-09
 
 ---
 
@@ -214,6 +230,7 @@ Benchmark ID: `sigmap-v8.21-main` · Date: 2026-07-19
 | Setting | Default | Description |
 |---|---|---|
 | `sigmap.scriptPath` | `""` | Absolute path to `gen-context.js`. Leave empty to auto-detect. |
+| sigmap.reviewBaseRef | Empty | Optional Git base ref used by Changes in Branch vs base mode. Empty uses the CLI default. |
 
 ---
 
@@ -241,7 +258,7 @@ Benchmark ID: `sigmap-v8.21-main` · Date: 2026-07-19
 | **Claude / Claude Code** | Add `"outputs": ["claude"]` to config → writes `CLAUDE.md` |
 | **Cursor** | Add `"outputs": ["cursor"]` → writes `.cursorrules` |
 | **Windsurf** | Add `"outputs": ["windsurf"]` → writes `.windsurfrules` |
-| **MCP (Claude/Cursor/Copilot)** | `sigmap --mcp` — 20 tools over stdio JSON-RPC (one-click registration via this extension) |
+| **MCP (Claude/Cursor/Copilot)** | `sigmap --mcp` — 22 tools by default over stdio JSON-RPC (one-click registration via this extension) |
 
 ---
 

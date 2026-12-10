@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.0.0] - Unreleased
+
+### Added
+- **SigMap Workbench** with Ask, Changes, Explore, Health, and Verify sections.
+- **Changes review** with Working tree, Staged only, and Branch vs base scopes. Working tree includes staged, unstaged, and non-ignored untracked files.
+- **Architecture explorer** backed by SigMap's deterministic architecture map.
+- **Workspace diagnostics** backed by doctor and health output, including the detected CLI version.
+- Verification findings are published to the Problems panel and point to the source line in the selected plan or answer.
+- Health actions include context regeneration, opening generated context, and copying the MCP command.
+- **Editor actions** for asking about selected code, explaining files, showing file impact, and verifying Markdown plans or AI answers.
+- Multi-root Workbench root selection and a CLI adapter that preserves findings returned with a non-zero exit code.
+
+### Changed
+- Major version 5 requires SigMap CLI v8.90.0 or later for the complete Workbench.
+- Ask previews, including editor-selection results, prioritize the signature that matches the query; no-match guidance points to symbol and file-name terms.
+- Ask previews prefer the CLI's `previewSignature`, so curated query expansions select the same symbol in the result row as in the ranked file match.
+
 ## [4.4.0] - 2026-07-28
 
 ### Added
